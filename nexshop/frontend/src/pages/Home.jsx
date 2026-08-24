@@ -80,7 +80,7 @@ const Home = () => {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-nex-radial" />
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-40"
+          className="absolute inset-0 bg-cover bg-center opacity-70"
           style={{
             backgroundImage:
               "url(https://images.unsplash.com/photo-1483985988355-763728e1935b?w=1600&q=80)",
@@ -89,7 +89,7 @@ const Home = () => {
         <div className="absolute inset-0 bg-gradient-to-r from-ink-950 via-ink-950/80 to-transparent" />
         <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-transparent to-transparent" />
 
-        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-28">
+        <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-28">
           <span className="inline-flex items-center gap-2 border border-white/20 rounded-full px-4 py-1.5 text-xs font-medium text-slate-200 mb-6">
             <Zap size={12} className="text-gold-400" /> New arrivals every
             week
@@ -128,7 +128,7 @@ const Home = () => {
       </section>
 
       {/* Feature strip */}
-      <section className="border-y border-white/10 bg-ink-900">
+      <section className="border-y border-white/10 bg-ink-900 mt-20">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-2 md:grid-cols-4 gap-6">
           {features.map(({ icon: Icon, title, desc }) => (
             <div key={title} className="flex items-center gap-3">
