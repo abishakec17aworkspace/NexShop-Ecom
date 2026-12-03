@@ -5,6 +5,8 @@ import Footer from "./components/Footer.jsx";
 import { ProtectedRoute, AdminRoute } from "./components/RouteGuards.jsx";
 
 import Home from "./pages/Home.jsx";
+import Home2 from "./pages/Home2.jsx";
+
 import Products from "./pages/Products.jsx";
 import ProductDetail from "./pages/ProductDetail.jsx";
 import Cart from "./pages/Cart.jsx";
@@ -21,19 +23,23 @@ import Dashboard from "./pages/admin/Dashboard.jsx";
 import AdminProducts from "./pages/admin/AdminProducts.jsx";
 import AdminOrders from "./pages/admin/AdminOrders.jsx";
 import AdminUsers from "./pages/admin/AdminUsers.jsx";
+import Products2 from "./pages/Products2.jsx";
 
 function App() {
   return (
     <div className="flex flex-col min-h-screen bg-ink-950">
-      <Navbar />
+      {/* <Navbar /> */}
       <main className="flex-1">
         <Routes>
+          <Route path="/2" element={<Home2 />} />
           <Route path="/" element={<Home />} />
           <Route path="/products" element={<Products />} />
+          <Route path="/products2" element={<Products2 />} />
           <Route path="/products/:id" element={<ProductDetail />} />
           <Route path="/cart" element={<Cart />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+
 
           <Route
             path="/checkout"
@@ -85,7 +91,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      <Footer />
+      {/* <Footer /> */}
     </div>
   );
 }
