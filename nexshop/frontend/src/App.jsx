@@ -28,7 +28,7 @@ import Products2 from "./pages/Products2.jsx";
 function App() {
   return (
     <div className="flex flex-col min-h-screen bg-ink-950">
-      {/* <Navbar /> */}
+      <Navbar />
       <main className="flex-1">
         <Routes>
           <Route path="/2" element={<Home2 />} />
@@ -91,7 +91,7 @@ function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
-      {/* <Footer /> */}
+      <Footer />
     </div>
   );
 }
