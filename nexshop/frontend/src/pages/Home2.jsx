@@ -155,13 +155,13 @@ const Home2 = () => {
       </header>
 
       {/* HERO SECTION */}
-      <section className="px-4 sm:px-6 lg:px-10 pt-4">
+      <section className=" sm:px-6  pt-4">
         <div className="relative max-w-[1500px] mx-auto h-[430px] sm:h-[500px] lg:h-[570px] overflow-hidden bg-[#d6d2c9]">
 
           <img
-            src="https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1800&q=90"
+            src="../src/assets/Arabic.jpg"
             alt="Premium NexShop collection"
-            className="absolute inset-0 w-full h-full object-cover object-center"
+            className="absolute inset-0 w-full h-full "
           />
 
           <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent" />
