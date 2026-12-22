@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import {
-  DollarSign,
+  IndianRupee,
   ClipboardList,
   Package,
   Users,
@@ -9,17 +9,25 @@ import {
   Activity,
   AlertTriangle,
   ArrowRight,
+  TrendingUp,
 } from "lucide-react";
+
 import api from "../../api/axios.js";
 import Loader from "../../components/Loader.jsx";
 
 const statusColors = {
-  Pending: "bg-amber-500",
-  Processing: "bg-blue-500",
-  Shipped: "bg-indigo-500",
-  Delivered: "bg-emerald-500",
-  Cancelled: "bg-rose-500",
+  Pending: "bg-amber-400",
+  Processing: "bg-blue-400",
+  Shipped: "bg-indigo-400",
+  Delivered: "bg-emerald-400",
+  Cancelled: "bg-red-400",
 };
+
+const formatPrice = (price) =>
+  `₹${Number(price || 0).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
 
 const Dashboard = () => {
   const [stats, setStats] = useState(null);
@@ -27,282 +35,581 @@ const Dashboard = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const load = async () => {
+    let active = true;
+
+    const loadDashboard = async () => {
       try {
         const [statsRes, productsRes] = await Promise.all([
           api.get("/users/stats/dashboard"),
           api.get("/products"),
         ]);
+
+        if (!active) return;
+
         setStats(statsRes.data);
-        setProducts(productsRes.data);
+
+        const productData = productsRes.data;
+        setProducts(
+          Array.isArray(productData)
+            ? productData
+            : productData?.products || []
+        );
       } catch (err) {
-        // ignore
+        if (active) {
+          setStats(null);
+          setProducts([]);
+        }
       } finally {
-        setLoading(false);
+        if (active) setLoading(false);
       }
     };
-    load();
+
+    loadDashboard();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
-  if (loading || !stats) return <Loader full />;
+  if (loading) return <Loader full />;
+
+  if (!stats) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center px-4">
+        <div className="text-center">
+          <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-[#181817] border border-[#30302d] flex items-center justify-center">
+            <Activity size={21} className="text-[#85857e]" />
+          </div>
+
+          <h2 className="text-lg font-semibold text-[#f3f1eb] mb-2">
+            Dashboard Unavailable
+          </h2>
+
+          <p className="text-sm text-[#929087]">
+            Unable to load dashboard information. Please refresh the page.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  const monthlyRevenue = Array.isArray(stats.monthlyRevenue)
+    ? stats.monthlyRevenue
+    : [];
+
+  const statusCounts = stats.statusCounts || {};
+  const recentOrders = Array.isArray(stats.recentOrders)
+    ? stats.recentOrders
+    : [];
 
   const lowStock = products
-    .filter((p) => p.stock > 0 && p.stock <= 10)
+    .filter((product) => product.stock > 0 && product.stock <= 10)
+    .sort((a, b) => a.stock - b.stock)
     .slice(0, 3);
 
-  const maxMonthly = Math.max(...stats.monthlyRevenue.map((m) => m.total), 1);
-  const totalStatus = Object.values(stats.statusCounts).reduce(
-    (a, b) => a + b,
+  const maxMonthly = Math.max(
+    ...monthlyRevenue.map((month) => Number(month.total) || 0),
+    1
+  );
+
+  const totalStatus = Object.values(statusCounts).reduce(
+    (total, count) => total + (Number(count) || 0),
     0
   );
 
   const cards = [
     {
-      icon: DollarSign,
+      icon: IndianRupee,
       label: "Total Revenue",
-      value: `$${stats.totalRevenue.toFixed(2)}`,
-      tone: "from-emerald-600/20 to-emerald-600/5 text-emerald-400",
+      value: formatPrice(stats.totalRevenue),
     },
     {
       icon: ClipboardList,
       label: "Total Orders",
-      value: stats.totalOrders,
-      tone: "from-accent-600/20 to-accent-600/5 text-accent-400",
+      value: stats.totalOrders ?? 0,
     },
     {
       icon: Package,
       label: "Total Products",
       value: products.length,
-      tone: "from-violet-600/20 to-violet-600/5 text-violet-400",
     },
     {
       icon: Users,
       label: "Total Customers",
-      value: stats.totalCustomers,
-      tone: "from-rose-600/20 to-rose-600/5 text-rose-400",
+      value: stats.totalCustomers ?? 0,
+    },
+  ];
+
+  const quickActions = [
+    {
+      to: "/admin/products",
+      icon: Package,
+      title: "Manage Products",
+      desc: "Add, edit or remove products",
+    },
+    {
+      to: "/admin/orders",
+      icon: ClipboardList,
+      title: "Manage Orders",
+      desc: "Update order statuses",
+    },
+    {
+      to: "/admin/users",
+      icon: Users,
+      title: "Manage Users",
+      desc: "View and control accounts",
     },
   ];
 
   return (
-    <div>
-      <div className="flex items-center justify-between mb-8">
+    <div className="space-y-7">
+
+      {/* =====================================================
+          HEADER
+      ===================================================== */}
+
+      <div className="flex items-center justify-between gap-4">
+
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white">
-            Admin{" "}
-            <span className="font-script text-gold-400 text-3xl sm:text-4xl">
-              Dashboard
-            </span>
+          <p className="text-xs uppercase tracking-[0.18em] text-[#85857e] mb-2">
+            Store Overview
+          </p>
+
+          <h1 className="text-2xl sm:text-3xl font-semibold text-[#f3f1eb]">
+            Admin Dashboard
           </h1>
-          <p className="text-sm text-slate-400 mt-1">
-            Welcome back — here's what's happening today
+
+          <p className="text-sm text-[#929087] mt-1">
+            Monitor your store performance and activity.
           </p>
         </div>
-        <span className="hidden sm:flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full bg-emerald-500/15 text-emerald-400">
-          <Activity size={12} /> Live
+
+        <span className="hidden sm:flex items-center gap-2 text-xs font-medium px-3 py-2 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+          Connected
         </span>
+
       </div>
 
-      {/* Stat cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        {cards.map(({ icon: Icon, label, value, tone }) => (
+      {/* =====================================================
+          STAT CARDS
+      ===================================================== */}
+
+      <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
+
+        {cards.map(({ icon: Icon, label, value }) => (
           <div
             key={label}
-            className={`rounded-2xl p-5 bg-gradient-to-br border border-white/10 ${tone}`}
+            className="bg-[#181817] border border-[#30302d] rounded-xl p-4 sm:p-5 hover:border-[#55554e] transition duration-200"
           >
-            <Icon size={20} className="mb-6" />
-            <p className="text-2xl font-bold text-white">{value}</p>
-            <p className="text-xs text-slate-400 mt-1">{label}</p>
+
+            <div className="flex items-center justify-between mb-5">
+
+              <p className="text-xs sm:text-sm text-[#929087]">
+                {label}
+              </p>
+
+              <div className="w-8 h-8 rounded-lg bg-[#222220] flex items-center justify-center">
+                <Icon size={16} className="text-[#c9c5b9]" />
+              </div>
+
+            </div>
+
+            <p className="text-xl sm:text-2xl font-semibold text-[#f3f1eb] truncate">
+              {value}
+            </p>
+
           </div>
         ))}
+
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6 mb-6">
-        {/* Monthly revenue chart */}
-        <div className="card-surface rounded-2xl p-6">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="font-semibold text-white flex items-center gap-2">
-              <BarChart3 size={16} className="text-accent-400" /> Monthly
-              Revenue
-            </h2>
-            <span className="text-xs text-slate-500">Last 6 months</span>
-          </div>
-          <div className="flex items-end gap-3 h-40">
-            {stats.monthlyRevenue.map((m) => (
-              <div
-                key={m.month}
-                className="flex-1 flex flex-col items-center gap-2"
-              >
-                <div className="w-full flex items-end h-32">
-                  <div
-                    className="w-full rounded-t-md bg-gradient-to-t from-accent-600 to-accent-400 transition-all"
-                    style={{
-                      height: `${Math.max((m.total / maxMonthly) * 100, 3)}%`,
-                    }}
-                    title={`$${m.total.toFixed(2)}`}
-                  />
-                </div>
-                <span className="text-[11px] text-slate-500">{m.month}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+      {/* =====================================================
+          REVENUE AND ORDER STATUS
+      ===================================================== */}
 
-        {/* Order status breakdown */}
-        <div className="card-surface rounded-2xl p-6">
-          <h2 className="font-semibold text-white mb-6">Order Status</h2>
-          {totalStatus === 0 ? (
-            <p className="text-sm text-slate-500">No orders yet</p>
+      <div className="grid lg:grid-cols-2 gap-4">
+
+        {/* Monthly Revenue */}
+
+        <div className="bg-[#181817] border border-[#30302d] rounded-xl p-5 sm:p-6">
+
+          <div className="flex items-center justify-between mb-7">
+
+            <div>
+              <h2 className="text-sm font-semibold text-[#f3f1eb] flex items-center gap-2">
+                <BarChart3 size={17} className="text-[#c9c5b9]" />
+                Monthly Revenue
+              </h2>
+
+              <p className="text-xs text-[#85857e] mt-1">
+                Revenue performance over time
+              </p>
+            </div>
+
+            <span className="text-xs text-[#85857e] bg-[#222220] border border-[#30302d] px-3 py-1.5 rounded-lg">
+              Last 6 months
+            </span>
+
+          </div>
+
+          {monthlyRevenue.length === 0 ? (
+            <div className="h-40 flex items-center justify-center">
+              <p className="text-sm text-[#85857e]">
+                No revenue data available
+              </p>
+            </div>
           ) : (
-            <div className="space-y-4">
-              {Object.entries(stats.statusCounts).map(([status, count]) => (
-                <div key={status}>
-                  <div className="flex justify-between text-sm mb-1.5">
-                    <span className="text-slate-300">{status}</span>
-                    <span className="text-slate-400">
-                      {count} ({Math.round((count / totalStatus) * 100)}%)
+            <div className="flex items-end gap-3 h-44">
+
+              {monthlyRevenue.map((month) => {
+                const revenue = Number(month.total) || 0;
+
+                const height = Math.max(
+                  (revenue / maxMonthly) * 100,
+                  revenue > 0 ? 4 : 0
+                );
+
+                return (
+                  <div
+                    key={month.month}
+                    className="flex-1 flex flex-col items-center gap-3 h-full"
+                  >
+
+                    <div className="flex-1 w-full flex items-end">
+
+                      <div
+                        className="w-full rounded-t-md bg-[#e9e6dd] hover:bg-white transition-all duration-300 min-h-0"
+                        style={{
+                          height: `${height}%`,
+                        }}
+                        title={formatPrice(revenue)}
+                      />
+
+                    </div>
+
+                    <span className="text-[10px] sm:text-[11px] text-[#85857e] whitespace-nowrap">
+                      {month.month}
                     </span>
+
                   </div>
-                  <div className="h-2 rounded-full bg-white/10 overflow-hidden">
-                    <div
-                      className={`h-full rounded-full ${statusColors[status] || "bg-accent-500"}`}
-                      style={{ width: `${(count / totalStatus) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              ))}
+                );
+              })}
+
             </div>
           )}
+
         </div>
+
+        {/* Order Status */}
+
+        <div className="bg-[#181817] border border-[#30302d] rounded-xl p-5 sm:p-6">
+
+          <div className="mb-7">
+            <h2 className="text-sm font-semibold text-[#f3f1eb] flex items-center gap-2">
+              <Activity size={17} className="text-[#c9c5b9]" />
+              Order Status
+            </h2>
+
+            <p className="text-xs text-[#85857e] mt-1">
+              Current order distribution
+            </p>
+          </div>
+
+          {totalStatus === 0 ? (
+            <div className="h-32 flex items-center justify-center">
+              <p className="text-sm text-[#85857e]">
+                No orders available
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-5">
+
+              {Object.entries(statusCounts).map(([status, count]) => {
+                const percentage = Math.round(
+                  (Number(count) / totalStatus) * 100
+                );
+
+                return (
+                  <div key={status}>
+
+                    <div className="flex justify-between items-center text-xs mb-2">
+
+                      <span className="text-[#d5d2c9]">
+                        {status}
+                      </span>
+
+                      <span className="text-[#929087]">
+                        {count} orders · {percentage}%
+                      </span>
+
+                    </div>
+
+                    <div className="h-1.5 rounded-full bg-[#292925] overflow-hidden">
+
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          statusColors[status] || "bg-[#a9a69a]"
+                        }`}
+                        style={{
+                          width: `${percentage}%`,
+                        }}
+                      />
+
+                    </div>
+
+                  </div>
+                );
+              })}
+
+            </div>
+          )}
+
+        </div>
+
       </div>
 
-      <div className="grid lg:grid-cols-2 gap-6 mb-8">
-        {/* Recent orders */}
-        <div className="card-surface rounded-2xl p-6">
+      {/* =====================================================
+          RECENT ORDERS AND LOW STOCK
+      ===================================================== */}
+
+      <div className="grid lg:grid-cols-2 gap-4">
+
+        {/* Recent Orders */}
+
+        <div className="bg-[#181817] border border-[#30302d] rounded-xl p-5 sm:p-6">
+
           <div className="flex items-center justify-between mb-5">
-            <h2 className="font-semibold text-white">Recent Orders</h2>
+
+            <div>
+              <h2 className="text-sm font-semibold text-[#f3f1eb]">
+                Recent Orders
+              </h2>
+
+              <p className="text-xs text-[#85857e] mt-1">
+                Latest customer purchases
+              </p>
+            </div>
+
             <Link
               to="/admin/orders"
-              className="text-xs font-medium text-accent-400 hover:text-accent-300 flex items-center gap-1"
+              className="text-xs font-medium text-[#c9c5b9] hover:text-white flex items-center gap-1 transition"
             >
-              View all <ArrowRight size={12} />
+              View all
+              <ArrowRight size={13} />
             </Link>
+
           </div>
-          {stats.recentOrders.length === 0 ? (
-            <p className="text-sm text-slate-500">No orders yet</p>
+
+          {recentOrders.length === 0 ? (
+            <div className="py-10 text-center">
+              <ClipboardList
+                size={25}
+                className="mx-auto text-[#55554e] mb-3"
+              />
+
+              <p className="text-sm text-[#85857e]">
+                No orders yet
+              </p>
+            </div>
           ) : (
             <div className="space-y-3">
-              {stats.recentOrders.map((order) => (
+
+              {recentOrders.map((order) => (
                 <div
                   key={order._id}
-                  className="flex items-center gap-3 bg-ink-900/50 rounded-lg p-3"
+                  className="flex items-center gap-3 bg-[#222220] border border-[#30302d] rounded-xl p-3 hover:border-[#55554e] transition"
                 >
-                  <div className="w-9 h-9 rounded-lg bg-accent-600/20 flex items-center justify-center shrink-0">
-                    <ClipboardList size={14} className="text-accent-400" />
+
+                  <div className="w-9 h-9 rounded-lg bg-[#30302d] flex items-center justify-center shrink-0">
+                    <ClipboardList
+                      size={15}
+                      className="text-[#c9c5b9]"
+                    />
                   </div>
+
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white truncate">
+
+                    <p className="text-sm font-medium text-[#f3f1eb] truncate">
                       {order.user?.name || "Guest"}
                     </p>
-                    <p className="text-xs text-slate-500 font-mono">
-                      #{order._id.slice(-8)}
+
+                    <p className="text-[11px] text-[#85857e] font-mono mt-1">
+                      #{order._id?.slice(-8)}
                     </p>
+
                   </div>
+
                   <div className="text-right shrink-0">
-                    <p className="text-sm font-bold text-white">
-                      ${order.totalPrice.toFixed(2)}
+
+                    <p className="text-sm font-semibold text-[#f3f1eb]">
+                      {formatPrice(order.totalPrice)}
                     </p>
-                    <span className="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400">
-                      {order.status}
+
+                    <span className="inline-block text-[10px] mt-1 px-2 py-1 rounded-md bg-[#30302d] text-[#c9c5b9]">
+                      {order.status || "Pending"}
                     </span>
+
                   </div>
+
                 </div>
               ))}
+
             </div>
           )}
+
         </div>
 
-        {/* Low stock alert */}
-        <div className="card-surface rounded-2xl p-6">
+        {/* Low Stock */}
+
+        <div className="bg-[#181817] border border-[#30302d] rounded-xl p-5 sm:p-6">
+
           <div className="flex items-center justify-between mb-5">
-            <h2 className="font-semibold text-white flex items-center gap-2">
-              <AlertTriangle size={16} className="text-amber-400" /> Low
-              Stock Alert
-            </h2>
+
+            <div>
+              <h2 className="text-sm font-semibold text-[#f3f1eb] flex items-center gap-2">
+                <AlertTriangle size={16} className="text-amber-400" />
+                Low Stock Alert
+              </h2>
+
+              <p className="text-xs text-[#85857e] mt-1">
+                Products running low on inventory
+              </p>
+            </div>
+
             <Link
               to="/admin/products"
-              className="text-xs font-medium text-accent-400 hover:text-accent-300 flex items-center gap-1"
+              className="text-xs font-medium text-[#c9c5b9] hover:text-white flex items-center gap-1 transition"
             >
-              Manage <ArrowRight size={12} />
+              Manage
+              <ArrowRight size={13} />
             </Link>
+
           </div>
+
           {lowStock.length === 0 ? (
-            <p className="text-sm text-slate-500">All products well stocked</p>
+            <div className="py-10 text-center">
+
+              <Package
+                size={25}
+                className="mx-auto text-[#55554e] mb-3"
+              />
+
+              <p className="text-sm text-[#85857e]">
+                All products are well stocked
+              </p>
+
+            </div>
           ) : (
             <div className="space-y-3">
-              {lowStock.map((p) => (
+
+              {lowStock.map((product) => (
                 <div
-                  key={p._id}
-                  className="flex items-center gap-3 bg-ink-900/50 rounded-lg p-3"
+                  key={product._id}
+                  className="flex items-center gap-3 bg-[#222220] border border-[#30302d] rounded-xl p-3"
                 >
+
                   <img
-                    src={p.image}
-                    alt={p.name}
-                    className="w-9 h-9 rounded-lg object-cover shrink-0"
+                    src={
+                      product.image ||
+                      "https://placehold.co/100x100/222220/F5F5F0?text=Item"
+                    }
+                    alt={product.name}
+                    onError={(e) => {
+                      e.currentTarget.onerror = null;
+                      e.currentTarget.src =
+                        "https://placehold.co/100x100/222220/F5F5F0?text=Item";
+                    }}
+                    className="w-10 h-10 rounded-lg object-cover shrink-0"
                   />
+
                   <div className="flex-1 min-w-0">
-                    <p className="text-sm font-medium text-white truncate">
-                      {p.name}
+
+                    <p className="text-sm font-medium text-[#f3f1eb] truncate">
+                      {product.name}
                     </p>
-                    <p className="text-xs text-slate-500">{p.category}</p>
+
+                    <p className="text-xs text-[#85857e] mt-1">
+                      {product.category}
+                    </p>
+
                   </div>
-                  <span className="text-[11px] font-semibold px-2 py-1 rounded-full bg-amber-500/20 text-amber-400 shrink-0">
-                    {p.stock} left
+
+                  <span className="text-[11px] font-semibold px-2.5 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/20 text-amber-400 shrink-0">
+                    {product.stock} left
                   </span>
+
                 </div>
               ))}
+
             </div>
           )}
+
         </div>
+
       </div>
 
-      {/* Quick actions */}
-      <div className="grid sm:grid-cols-3 gap-4">
-        {[
-          {
-            to: "/admin/products",
-            icon: Package,
-            title: "Manage Products",
-            desc: "Add, edit or remove products",
-          },
-          {
-            to: "/admin/orders",
-            icon: ClipboardList,
-            title: "Manage Orders",
-            desc: "Update order statuses",
-          },
-          {
-            to: "/admin/users",
-            icon: Users,
-            title: "Manage Users",
-            desc: "View and control accounts",
-          },
-        ].map(({ to, icon: Icon, title, desc }) => (
-          <Link
-            key={to}
-            to={to}
-            className="card-surface rounded-xl p-5 flex items-center gap-4 hover:border-accent-500/60 transition"
-          >
-            <div className="w-10 h-10 rounded-lg bg-accent-600/15 flex items-center justify-center shrink-0">
-              <Icon size={18} className="text-accent-400" />
-            </div>
-            <div className="flex-1">
-              <p className="text-sm font-semibold text-white">{title}</p>
-              <p className="text-xs text-slate-500">{desc}</p>
-            </div>
-            <ArrowRight size={15} className="text-slate-500" />
-          </Link>
-        ))}
+      {/* =====================================================
+          QUICK ACTIONS
+      ===================================================== */}
+
+      <div>
+
+        <div className="flex items-center justify-between mb-4">
+
+          <div>
+            <h2 className="text-sm font-semibold text-[#f3f1eb]">
+              Quick Actions
+            </h2>
+
+            <p className="text-xs text-[#85857e] mt-1">
+              Manage your store
+            </p>
+          </div>
+
+          <TrendingUp size={17} className="text-[#85857e]" />
+
+        </div>
+
+        <div className="grid sm:grid-cols-3 gap-3">
+
+          {quickActions.map(({ to, icon: Icon, title, desc }) => (
+            <Link
+              key={to}
+              to={to}
+              className="group bg-[#181817] border border-[#30302d] rounded-xl p-4 flex items-center gap-3 hover:border-[#77776f] transition duration-200"
+            >
+
+              <div className="w-10 h-10 rounded-xl bg-[#222220] border border-[#383832] flex items-center justify-center shrink-0 group-hover:bg-[#30302d] transition">
+
+                <Icon size={18} className="text-[#c9c5b9]" />
+
+              </div>
+
+              <div className="flex-1 min-w-0">
+
+                <p className="text-sm font-semibold text-[#f3f1eb]">
+                  {title}
+                </p>
+
+                <p className="text-xs text-[#85857e] mt-1">
+                  {desc}
+                </p>
+
+              </div>
+
+              <ArrowRight
+                size={15}
+                className="text-[#66665f] group-hover:text-[#e9e6dd] group-hover:translate-x-1 transition shrink-0"
+              />
+
+            </Link>
+          ))}
+
+        </div>
+
       </div>
+
     </div>
   );
 };

@@ -1,15 +1,18 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ShoppingCart, Zap } from "lucide-react";
+
 import StarRating from "./StarRating.jsx";
 import { useCart } from "../context/CartContext.jsx";
 
 const ProductCard = ({ product }) => {
   const { addToCart } = useCart();
+
   const discount =
     product.originalPrice > product.price
       ? Math.round(
-          ((product.originalPrice - product.price) / product.originalPrice) *
+          ((product.originalPrice - product.price) /
+            product.originalPrice) *
             100
         )
       : 0;
@@ -17,65 +20,205 @@ const ProductCard = ({ product }) => {
   const handleAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product, 1);
+
+    if (product.stock > 0) {
+      addToCart(product, 1);
+    }
+  };
+
+  const handleImageError = (e) => {
+    e.currentTarget.src =
+      "https://placehold.co/600x600/222220/F5F5F0?text=NEXSHOP";
   };
 
   return (
     <Link
       to={`/products/${product._id}`}
-      className="group relative flex flex-col rounded-2xl overflow-hidden card-surface hover:border-accent-500/60 transition"
+      className="
+        group relative flex flex-col min-w-0
+        overflow-hidden rounded-xl
+        bg-[#181817]
+        border border-[#30302d]
+        hover:border-[#77776f]
+        transition-all duration-300
+      "
     >
-      <div className="relative aspect-square overflow-hidden bg-ink-900">
+      {/* ===================================== */}
+      {/* PRODUCT IMAGE */}
+      {/* ===================================== */}
+
+      <div className="relative aspect-square overflow-hidden bg-[#222220]">
+
         <img
           src={product.image}
           alt={product.name}
-          className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          onError={handleImageError}
+          loading="lazy"
+          className="
+            h-full w-full object-cover
+            transition-transform duration-700
+            group-hover:scale-105
+          "
         />
-        <div className="absolute top-3 left-3 flex flex-col gap-1.5">
+
+        {/* IMAGE OVERLAY */}
+
+        <div className="
+          absolute inset-0
+          bg-black/[0.04]
+          group-hover:bg-transparent
+          transition duration-300
+          pointer-events-none
+        " />
+
+        {/* PRODUCT LABELS */}
+
+        <div className="absolute top-3 left-3 flex flex-col items-start gap-2">
+
           {discount > 0 && (
-            <span className="bg-accent-600 text-white text-[11px] font-bold px-2 py-1 rounded-md">
-              -{discount}%
+            <span className="
+              bg-[#e9e6dd]
+              text-[#171717]
+              text-[9px] font-bold
+              tracking-wider
+              px-2.5 py-1.5
+            ">
+              -{discount}% OFF
             </span>
           )}
+
           {product.featured && (
-            <span className="flex items-center gap-1 bg-gold-400 text-ink-950 text-[11px] font-bold px-2 py-1 rounded-md">
-              <Zap size={11} className="fill-ink-950" /> Featured
+            <span className="
+              flex items-center gap-1
+              bg-[#171717]/90
+              border border-white/10
+              text-[#e9e6dd]
+              text-[9px] font-semibold
+              tracking-wide
+              px-2.5 py-1.5
+            ">
+              <Zap size={11} />
+              FEATURED
             </span>
           )}
+
         </div>
+
+        {/* ADD TO CART */}
+
         <button
+          type="button"
           onClick={handleAdd}
           disabled={product.stock <= 0}
-          className="absolute inset-x-0 bottom-0 translate-y-full group-hover:translate-y-0 transition duration-300 bg-white text-ink-950 font-semibold text-sm py-2.5 flex items-center justify-center gap-2 disabled:bg-slate-500"
+          className="
+            absolute bottom-0 left-0 right-0
+            flex items-center justify-center gap-2
+            bg-[#e9e6dd] text-[#171717]
+            text-[10px] sm:text-xs
+            font-semibold tracking-wider
+            py-3
+            translate-y-full
+            group-hover:translate-y-0
+            transition-transform duration-300
+            hover:bg-white
+            disabled:bg-[#77776f]
+            disabled:text-white
+            disabled:translate-y-0
+          "
         >
-          <ShoppingCart size={15} />
-          {product.stock <= 0 ? "Out of stock" : "Add to Cart"}
+          <ShoppingCart size={14} />
+
+          {product.stock <= 0 ? "OUT OF STOCK" : "ADD TO CART"}
         </button>
+
       </div>
-      <div className="p-4 flex flex-col gap-1.5">
-        <span className="text-[11px] uppercase tracking-wide text-accent-400 font-semibold">
-          {product.brand}
+
+      {/* ===================================== */}
+      {/* PRODUCT DETAILS */}
+      {/* ===================================== */}
+
+      <div className="p-3 sm:p-4 flex flex-col gap-1.5">
+
+        {/* BRAND */}
+
+        <span className="
+          text-[9px] sm:text-[10px]
+          uppercase tracking-[0.16em]
+          text-[#929087]
+          font-medium
+        ">
+          {product.brand || product.category || "NEXSHOP"}
         </span>
-        <h3 className="text-sm font-semibold text-slate-100 line-clamp-1">
+
+        {/* PRODUCT NAME */}
+
+        <h3 className="
+          text-xs sm:text-sm
+          font-medium
+          text-[#e5e5df]
+          line-clamp-1
+          group-hover:text-white
+          transition-colors
+        ">
           {product.name}
         </h3>
-        <StarRating rating={product.rating} showCount count={product.numReviews} />
-        <div className="flex items-baseline gap-2 mt-1">
-          <span className="text-lg font-bold text-white">
-            ${product.price.toFixed(2)}
+
+        {/* RATING */}
+
+        <div className="mt-1 [&_*]:!text-[#aaa69a]">
+          <StarRating
+            rating={product.rating}
+            showCount
+            count={product.numReviews}
+          />
+        </div>
+
+        {/* PRICE */}
+
+        <div className="flex items-baseline flex-wrap gap-2 mt-1">
+
+          <span className="text-sm sm:text-base font-semibold text-[#f0f0eb]">
+            ₹{Number(product.price || 0).toLocaleString("en-IN")}
           </span>
+
           {product.originalPrice > product.price && (
-            <span className="text-xs text-slate-500 line-through">
-              ${product.originalPrice.toFixed(2)}
+            <span className="
+              text-[10px] sm:text-xs
+              text-[#77776f]
+              line-through
+            ">
+              ₹{Number(product.originalPrice).toLocaleString("en-IN")}
             </span>
           )}
+
         </div>
+
+        {/* STOCK STATUS */}
+
         {product.stock > 0 && product.stock <= 10 && (
-          <span className="text-xs text-gold-400 font-medium">
+          <span className="
+            text-[10px]
+            text-[#c5a875]
+            font-medium
+            mt-1
+          ">
             Only {product.stock} left!
           </span>
         )}
+
+        {product.stock <= 0 && (
+          <span className="
+            text-[10px]
+            text-[#d47d7d]
+            font-medium
+            mt-1
+          ">
+            Currently unavailable
+          </span>
+        )}
+
       </div>
+
     </Link>
   );
 };

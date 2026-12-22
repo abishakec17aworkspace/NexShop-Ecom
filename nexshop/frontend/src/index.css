@@ -11,17 +11,17 @@ body {
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 5px;
 }
 ::-webkit-scrollbar-track {
   background: #0c0518;
 }
 ::-webkit-scrollbar-thumb {
-  background: #4c2a85;
+  background: #f2f0f5;
   border-radius: 999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #6d28d9;
+  background: #f0eff1;
 }
 
 .script-accent {

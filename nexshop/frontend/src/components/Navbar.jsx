@@ -1,6 +1,13 @@
 import React, { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
-import { Search, ShoppingCart, User, Menu, X, Zap } from "lucide-react";
+import {
+  Search,
+  ShoppingCart,
+  Menu,
+  X,
+  Zap,
+} from "lucide-react";
+
 import { useAuth } from "../context/AuthContext.jsx";
 import { useCart } from "../context/CartContext.jsx";
 
@@ -8,243 +15,563 @@ const Navbar = () => {
   const { user, logout, isAdmin } = useAuth();
   const { itemCount } = useCart();
   const navigate = useNavigate();
+
   const [menuOpen, setMenuOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
+  const [expanded, setExpanded] = useState(false);
 
   const navLinkClass = ({ isActive }) =>
-    `text-sm font-medium transition ${
-      isActive ? "text-accent-400" : "text-slate-200 hover:text-white"
+    `relative text-[13px] font-medium transition-all duration-300 ${
+      isActive
+        ? "text-black font-semibold"
+        : "text-slate-700 hover:text-black"
     }`;
 
   const handleSearch = (e) => {
     e.preventDefault();
+
+    if (!searchTerm.trim()) return;
+
     navigate(`/products?search=${encodeURIComponent(searchTerm)}`);
+
     setSearchOpen(false);
     setSearchTerm("");
+    setExpanded(false);
+    setMenuOpen(false);
   };
 
   const handleLogout = () => {
     logout();
     setProfileOpen(false);
+    setExpanded(false);
     navigate("/");
   };
 
+  const handleNavigation = () => {
+    setMenuOpen(false);
+    setExpanded(false);
+    setSearchOpen(false);
+    setProfileOpen(false);
+  };
+
+  const handleMobileExpand = () => {
+    setExpanded((previous) => !previous);
+    setMenuOpen((previous) => !previous);
+  };
+
   return (
-    <header className="sticky top-0 z-40 bg-ink-950/85 backdrop-blur-md border-b border-white/5">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 shrink-0">
-            <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-white">
-              <Zap size={16} className="fill-ink-950 text-ink-950" />
-            </span>
-            <span className="font-script text-2xl text-white">Nex·Shopy</span>
-          </Link>
+    <header className="fixed top-3 sm:top-9 left-0 right-0 z-50 px-3 sm:px-5 pointer-events-none">
 
-          {/* Center nav */}
-          <nav className="hidden md:flex items-center gap-8">
-            <NavLink to="/" className={navLinkClass} end>
-              Home
-            </NavLink>
-            <NavLink to="/products" className={navLinkClass}>
-              Products
-            </NavLink>
-            {isAdmin && (
-              <NavLink
-                to="/admin"
-                className={({ isActive }) =>
-                  `text-sm font-semibold px-3 py-1.5 rounded-lg transition ${
-                    isActive
-                      ? "bg-accent-600 text-white"
-                      : "text-accent-300 hover:bg-white/5"
-                  }`
-                }
-              >
-                Admin
-              </NavLink>
-            )}
-          </nav>
+      {/* CENTERED FLOATING NAVBAR */}
+      <div className="max-w-7xl mx-auto flex justify-center pointer-events-none">
 
-          {/* Right icons */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
-              onClick={() => setSearchOpen((v) => !v)}
-              className="p-2 rounded-full hover:bg-white/5 text-slate-200"
-              aria-label="Search"
-            >
-              <Search size={19} />
-            </button>
+        <div
+          onMouseEnter={() => setExpanded(true)}
+          onMouseLeave={() => {
+            setExpanded(false);
+            setMenuOpen(false);
+            setSearchOpen(false);
+            setProfileOpen(false);
+          }}
+          onFocusCapture={() => setExpanded(true)}
+          className={`
+            pointer-events-auto
+            relative
+            overflow-visible
+            rounded-xl sm:rounded-full
+            border border-black/10
+            bg-white/75
+            backdrop-blur-2xl
+            shadow-[0_8px_35px_rgba(0,0,0,0.12)]
+            transition-all duration-500
+            ease-[cubic-bezier(0.22,1,0.36,1)]
+            hover:border-black/15
+            hover:bg-white/90
+            ${
+              expanded
+                ? "w-full max-w-7xl"
+                : "w-[190px] sm:w-[220px]"
+            }
+          `}
+        >
 
+          {/* MAIN NAVBAR ROW */}
+          <div className="flex items-center justify-between h-[54px] sm:h-[50px] px-4 sm:px-6">
+
+            {/* LOGO */}
             <Link
-              to="/cart"
-              className="relative p-2 rounded-full hover:bg-white/5 text-slate-200"
-              aria-label="Cart"
+              to="/"
+              onClick={handleNavigation}
+              className="flex items-center gap-2.5 shrink-0 group"
             >
-              <ShoppingCart size={19} />
-              {itemCount > 0 && (
-                <span className="absolute -top-0.5 -right-0.5 bg-accent-600 text-white text-[10px] font-bold w-4.5 h-4.5 min-w-[18px] min-h-[18px] rounded-full flex items-center justify-center">
-                  {itemCount}
-                </span>
-              )}
+              <span
+                className="
+                  flex items-center justify-center
+                  w-8 h-8
+                  rounded-xl
+                  bg-black
+                  shadow-[0_0_18px_rgba(0,0,0,0.12)]
+                  transition-transform duration-300
+                  group-hover:rotate-12
+                "
+              >
+                <Zap
+                  size={17}
+                  className="fill-white text-white"
+                />
+              </span>
+
+              <span className="font-script text-xl sm:text-2xl text-black tracking-wide whitespace-nowrap">
+                Nex·Shopy
+              </span>
             </Link>
 
-            {user ? (
-              <div className="relative">
-                <button
-                  onClick={() => setProfileOpen((v) => !v)}
-                  className="w-8 h-8 rounded-full bg-gradient-to-br from-accent-500 to-rose-500 flex items-center justify-center text-white text-xs font-bold overflow-hidden"
+            {/* DESKTOP NAVIGATION */}
+            <nav
+              className={`
+                hidden md:flex items-center gap-7 lg:gap-9
+                transition-all duration-300
+                ${
+                  expanded
+                    ? "opacity-100 translate-y-0"
+                    : "opacity-0 translate-y-2 pointer-events-none"
+                }
+              `}
+            >
+              <NavLink
+                to="/"
+                className={navLinkClass}
+                end
+                onClick={handleNavigation}
+              >
+                Home
+              </NavLink>
+
+              <NavLink
+                to="/products"
+                className={navLinkClass}
+                onClick={handleNavigation}
+              >
+                Products
+              </NavLink>
+
+              {isAdmin && (
+                <NavLink
+                  to="/admin"
+                  onClick={handleNavigation}
+                  className={({ isActive }) =>
+                    `text-xs font-semibold px-4 py-2 rounded-full transition-all ${
+                      isActive
+                        ? "bg-black text-white"
+                        : "text-slate-700 bg-black/5 hover:bg-black/10 hover:text-black"
+                    }`
+                  }
                 >
-                  {user.avatar ? (
-                    <img
-                      src={user.avatar}
-                      alt={user.name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    user.name?.charAt(0).toUpperCase()
-                  )}
+                  Admin
+                </NavLink>
+              )}
+            </nav>
+
+            {/* RIGHT ACTIONS */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+
+              {/* EXPANDED ACTIONS */}
+              <div
+                className={`
+                  flex items-center gap-1.5 sm:gap-2
+                  transition-all duration-300
+                  ${
+                    expanded
+                      ? "opacity-100 translate-y-0"
+                      : "opacity-0 translate-y-2 pointer-events-none w-0 overflow-hidden"
+                  }
+                `}
+              >
+
+                {/* SEARCH */}
+                <button
+                  onClick={() => setSearchOpen((previous) => !previous)}
+                  className="
+                    p-2.5 rounded-full
+                    text-slate-700
+                    hover:text-black
+                    hover:bg-black/5
+                    transition-all duration-300
+                  "
+                  aria-label="Search"
+                >
+                  <Search size={18} />
                 </button>
-                {profileOpen && (
-                  <>
-                    <div
-                      className="fixed inset-0 z-40"
-                      onClick={() => setProfileOpen(false)}
-                    />
-                    <div className="absolute right-0 mt-2 w-52 rounded-xl card-surface shadow-glow z-50 overflow-hidden fade-in">
-                      <div className="px-4 py-3 border-b border-white/10">
-                        <p className="text-sm font-semibold text-white truncate">
-                          {user.name}
-                        </p>
-                        <p className="text-xs text-slate-400 truncate">
-                          {user.email}
-                        </p>
-                      </div>
-                      <Link
-                        to="/profile"
-                        onClick={() => setProfileOpen(false)}
-                        className="block px-4 py-2.5 text-sm text-slate-200 hover:bg-white/5"
-                      >
-                        Profile
-                      </Link>
-                      <Link
-                        to="/orders"
-                        onClick={() => setProfileOpen(false)}
-                        className="block px-4 py-2.5 text-sm text-slate-200 hover:bg-white/5"
-                      >
-                        My Orders
-                      </Link>
-                      {isAdmin && (
-                        <Link
-                          to="/admin"
-                          onClick={() => setProfileOpen(false)}
-                          className="block px-4 py-2.5 text-sm text-slate-200 hover:bg-white/5"
-                        >
-                          Admin Panel
-                        </Link>
+
+                {/* CART */}
+                <Link
+                  to="/cart"
+                  onClick={handleNavigation}
+                  className="
+                    relative p-2.5 rounded-full
+                    text-slate-700
+                    hover:text-black
+                    hover:bg-black/5
+                    transition-all duration-300
+                  "
+                  aria-label="Cart"
+                >
+                  <ShoppingCart size={18} />
+
+                  {itemCount > 0 && (
+                    <span
+                      className="
+                        absolute top-0 right-0
+                        min-w-[17px] h-[17px]
+                        px-1
+                        rounded-full
+                        bg-accent-600
+                        text-white
+                        text-[9px] font-bold
+                        flex items-center justify-center
+                        ring-2 ring-white
+                      "
+                    >
+                      {itemCount}
+                    </span>
+                  )}
+                </Link>
+
+                {/* USER PROFILE */}
+                {user ? (
+                  <div className="relative">
+
+                    <button
+                      onClick={() => setProfileOpen((previous) => !previous)}
+                      className="
+                        w-8 h-8 rounded-full
+                        bg-gradient-to-br from-accent-500 to-rose-500
+                        flex items-center justify-center
+                        text-white text-xs font-bold
+                        overflow-hidden
+                        ring-2 ring-black/10
+                        hover:ring-black/25
+                        transition-all duration-300
+                      "
+                      aria-label="User profile"
+                    >
+                      {user.avatar ? (
+                        <img
+                          src={user.avatar}
+                          alt={user.name}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        user.name?.charAt(0).toUpperCase()
                       )}
-                      <button
-                        onClick={handleLogout}
-                        className="w-full text-left px-4 py-2.5 text-sm text-rose-400 hover:bg-white/5 border-t border-white/10"
-                      >
-                        Sign Out
-                      </button>
-                    </div>
-                  </>
+                    </button>
+
+                    {profileOpen && (
+                      <>
+                        <div
+                          className="fixed inset-0 z-40"
+                          onClick={() => setProfileOpen(false)}
+                        />
+
+                        <div
+                          className="
+                            absolute right-0 mt-4 w-56
+                            rounded-2xl
+                            border border-black/10
+                            bg-white/95
+                            backdrop-blur-2xl
+                            shadow-[0_15px_45px_rgba(0,0,0,0.15)]
+                            z-50 overflow-hidden
+                            animate-in fade-in slide-in-from-top-2 duration-200
+                          "
+                        >
+                          <div className="px-4 py-4 border-b border-black/10">
+                            <p className="text-sm font-semibold text-black truncate">
+                              {user.name}
+                            </p>
+
+                            <p className="text-xs text-slate-500 truncate mt-1">
+                              {user.email}
+                            </p>
+                          </div>
+
+                          <Link
+                            to="/profile"
+                            onClick={handleNavigation}
+                            className="block px-4 py-3 text-sm text-slate-700 hover:text-black hover:bg-black/5 transition"
+                          >
+                            Profile
+                          </Link>
+
+                          <Link
+                            to="/orders"
+                            onClick={handleNavigation}
+                            className="block px-4 py-3 text-sm text-slate-700 hover:text-black hover:bg-black/5 transition"
+                          >
+                            My Orders
+                          </Link>
+
+                          {isAdmin && (
+                            <Link
+                              to="/admin"
+                              onClick={handleNavigation}
+                              className="block px-4 py-3 text-sm text-slate-700 hover:text-black hover:bg-black/5 transition"
+                            >
+                              Admin Panel
+                            </Link>
+                          )}
+
+                          <button
+                            onClick={handleLogout}
+                            className="
+                              w-full text-left
+                              px-4 py-3
+                              text-sm text-rose-600
+                              border-t border-black/10
+                              hover:bg-rose-50
+                              transition
+                            "
+                          >
+                            Sign Out
+                          </button>
+                        </div>
+                      </>
+                    )}
+                  </div>
+                ) : (
+                  <div className="hidden sm:flex items-center gap-2 ml-1">
+
+                    <Link
+                      to="/login"
+                      onClick={handleNavigation}
+                      className="
+                        px-4 py-2
+                        rounded-full
+                        text-xs font-medium
+                        text-slate-700
+                        hover:bg-black/5
+                        hover:text-black
+                        transition
+                      "
+                    >
+                      Login
+                    </Link>
+
+                    <Link
+                      to="/signup"
+                      onClick={handleNavigation}
+                      className="
+                        px-4 py-2
+                        rounded-full
+                        bg-black
+                        text-white
+                        text-xs font-semibold
+                        hover:bg-slate-800
+                        hover:scale-[1.03]
+                        transition
+                      "
+                    >
+                      Sign Up
+                    </Link>
+
+                  </div>
                 )}
               </div>
-            ) : (
-              <div className="hidden sm:flex items-center gap-2">
-                <Link to="/login" className="btn-outline !px-4 !py-2 text-sm">
-                  Login
-                </Link>
-                <Link to="/signup" className="btn-primary !px-4 !py-2 text-sm">
-                  Sign Up
-                </Link>
-              </div>
-            )}
 
-            <button
-              className="md:hidden p-2 rounded-full hover:bg-white/5 text-slate-200"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-label="Menu"
-            >
-              {menuOpen ? <X size={20} /> : <Menu size={20} />}
-            </button>
-          </div>
-        </div>
-
-        {searchOpen && (
-          <form
-            onSubmit={handleSearch}
-            className="pb-4 flex items-center gap-2 fade-in"
-          >
-            <div className="relative flex-1">
-              <Search
-                size={16}
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
-              />
-              <input
-                autoFocus
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                placeholder="Search products, brands..."
-                className="input-field pl-9"
-              />
-            </div>
-            <button type="submit" className="btn-primary !px-4 !py-2.5 text-sm">
-              Search
-            </button>
-          </form>
-        )}
-
-        {menuOpen && (
-          <div className="md:hidden pb-4 flex flex-col gap-3 fade-in">
-            <NavLink
-              to="/"
-              end
-              onClick={() => setMenuOpen(false)}
-              className={navLinkClass}
-            >
-              Home
-            </NavLink>
-            <NavLink
-              to="/products"
-              onClick={() => setMenuOpen(false)}
-              className={navLinkClass}
-            >
-              Products
-            </NavLink>
-            {isAdmin && (
-              <NavLink
-                to="/admin"
-                onClick={() => setMenuOpen(false)}
-                className={navLinkClass}
+              {/* MOBILE EXPAND / COLLAPSE */}
+              <button
+                className="
+                  md:hidden
+                  p-2 rounded-full
+                  text-slate-700
+                  hover:text-black
+                  hover:bg-black/5
+                  transition
+                "
+                onClick={handleMobileExpand}
+                aria-label={expanded ? "Collapse menu" : "Expand menu"}
               >
-                Admin
-              </NavLink>
-            )}
-            {!user && (
-              <div className="flex gap-2 pt-2">
-                <Link
-                  to="/login"
-                  onClick={() => setMenuOpen(false)}
-                  className="btn-outline flex-1 !py-2 text-sm"
-                >
-                  Login
-                </Link>
-                <Link
-                  to="/signup"
-                  onClick={() => setMenuOpen(false)}
-                  className="btn-primary flex-1 !py-2 text-sm"
-                >
-                  Sign Up
-                </Link>
-              </div>
-            )}
+                {expanded ? <X size={19} /> : <Menu size={19} />}
+              </button>
+
+              {/* DESKTOP COLLAPSED INDICATOR */}
+              <button
+                className={`
+                  hidden md:flex
+                  items-center justify-center
+                  w-7 h-7 rounded-full
+                  text-slate-500
+                  hover:bg-black/5
+                  transition-all duration-300
+                  ${
+                    expanded
+                      ? "opacity-0 w-0 overflow-hidden"
+                      : "opacity-100"
+                  }
+                `}
+                onClick={() => setExpanded(true)}
+                aria-label="Expand navigation"
+              >
+                <Menu size={17} />
+              </button>
+
+            </div>
           </div>
-        )}
+
+          {/* SEARCH BAR */}
+          <div
+            className={`
+              overflow-hidden
+              transition-all duration-300
+              ${
+                expanded && searchOpen
+                  ? "max-h-20 opacity-100"
+                  : "max-h-0 opacity-0"
+              }
+            `}
+          >
+            <form
+              onSubmit={handleSearch}
+              className="px-4 sm:px-7 pb-4 pt-1 flex items-center gap-2"
+            >
+              <div className="relative flex-1">
+                <Search
+                  size={15}
+                  className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500"
+                />
+
+                <input
+                  autoFocus={searchOpen}
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search products, brands..."
+                  className="
+                    w-full h-10 pl-9 pr-3
+                    rounded-xl
+                    bg-white/70
+                    border border-black/10
+                    text-sm text-black
+                    placeholder:text-slate-500
+                    outline-none
+                    focus:border-black/30
+                    transition
+                  "
+                />
+              </div>
+
+              <button
+                type="submit"
+                className="
+                  h-10 px-5 rounded-xl
+                  bg-black text-white
+                  text-xs font-semibold
+                  hover:bg-slate-800 transition
+                "
+              >
+                Search
+              </button>
+            </form>
+          </div>
+
+          {/* MOBILE NAVIGATION */}
+          <div
+            className={`
+              md:hidden overflow-hidden
+              transition-all duration-300
+              ${
+                expanded && menuOpen
+                  ? "max-h-[350px] opacity-100"
+                  : "max-h-0 opacity-0"
+              }
+            `}
+          >
+            <div className="px-5 pb-5 pt-2 border-t border-black/10">
+
+              <nav className="flex flex-col gap-1">
+
+                <NavLink
+                  to="/"
+                  end
+                  onClick={handleNavigation}
+                  className={({ isActive }) =>
+                    `px-3 py-3 rounded-xl text-sm transition ${
+                      isActive
+                        ? "bg-black/5 text-black font-semibold"
+                        : "text-slate-700 hover:bg-black/5 hover:text-black"
+                    }`
+                  }
+                >
+                  Home
+                </NavLink>
+
+                <NavLink
+                  to="/products"
+                  onClick={handleNavigation}
+                  className={({ isActive }) =>
+                    `px-3 py-3 rounded-xl text-sm transition ${
+                      isActive
+                        ? "bg-black/5 text-black font-semibold"
+                        : "text-slate-700 hover:bg-black/5 hover:text-black"
+                    }`
+                  }
+                >
+                  Products
+                </NavLink>
+
+                {isAdmin && (
+                  <NavLink
+                    to="/admin"
+                    onClick={handleNavigation}
+                    className="
+                      px-3 py-3 rounded-xl text-sm
+                      text-slate-700
+                      hover:bg-black/5 hover:text-black
+                    "
+                  >
+                    Admin
+                  </NavLink>
+                )}
+
+              </nav>
+
+              {!user && (
+                <div className="flex gap-2 pt-4 mt-2 border-t border-black/10">
+
+                  <Link
+                    to="/login"
+                    onClick={handleNavigation}
+                    className="
+                      flex-1 text-center py-2.5
+                      rounded-xl border border-black/15
+                      text-black text-sm
+                      hover:bg-black/5 transition
+                    "
+                  >
+                    Login
+                  </Link>
+
+                  <Link
+                    to="/signup"
+                    onClick={handleNavigation}
+                    className="
+                      flex-1 text-center py-2.5
+                      rounded-xl bg-black
+                      text-white text-sm font-semibold
+                      hover:bg-slate-800 transition
+                    "
+                  >
+                    Sign Up
+                  </Link>
+
+                </div>
+              )}
+
+            </div>
+          </div>
+
+        </div>
       </div>
     </header>
   );

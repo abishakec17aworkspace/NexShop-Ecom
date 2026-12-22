@@ -1,124 +1,146 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Zap, Heart, Github, Instagram, Mail } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-24 border-t border-white/10 bg-nex-radial bg-ink-900">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+    <footer className="w-full mt-auto bg-[#171717] text-white border-t border-white/[0.06]">
+
+      <div className="max-w-[1500px] mx-auto px-6 sm:px-10 py-14">
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
+
+          {/* BRAND */}
           <div>
-            <Link to="/" className="flex items-center gap-2 mb-4">
-              <span className="flex items-center justify-center w-8 h-8 rounded-lg bg-white">
-                <Zap size={16} className="fill-ink-950 text-ink-950" />
-              </span>
-              <span className="font-script text-2xl text-gold-400">
-                Nex·Shopy
-              </span>
-            </Link>
-            <p className="text-sm text-slate-400 leading-relaxed max-w-xs">
-              Premium e-commerce platform built for the future. Discover
-              cutting-edge products at competitive prices.
+
+            <h2 className="font-serif text-3xl tracking-widest mb-4 text-white">
+              NEXSHOP
+            </h2>
+
+            <p className="text-xs text-[#85857e] leading-7 max-w-xs">
+              Discover a better way to shop.
+              Quality products, everyday essentials
+              and everything you need in one place.
             </p>
-            <div className="flex gap-3 mt-5">
-              {[Heart, Github, Instagram, Mail].map((Icon, i) => (
-                <a
-                  key={i}
-                  href="#"
-                  className="w-9 h-9 rounded-lg border border-white/15 flex items-center justify-center text-slate-300 hover:border-accent-400 hover:text-accent-300 transition"
-                >
-                  <Icon size={15} />
-                </a>
-              ))}
+
+          </div>
+
+          {/* EXPLORE */}
+          <div>
+
+            <h3 className="text-xs tracking-widest mb-5 text-[#e5e5df]">
+              EXPLORE
+            </h3>
+
+            <div className="flex flex-col gap-3 text-xs text-[#85857e]">
+
+              <Link
+                to="/products"
+                className="hover:text-white transition"
+              >
+                All Products
+              </Link>
+
+              <Link
+                to="/products?sort=featured"
+                className="hover:text-white transition"
+              >
+                Featured Products
+              </Link>
+
+              <Link
+                to="/products?category=Electronics"
+                className="hover:text-white transition"
+              >
+                Electronics
+              </Link>
+
+              <Link
+                to="/products?category=Clothing"
+                className="hover:text-white transition"
+              >
+                Fashion
+              </Link>
+
             </div>
+
           </div>
 
+          {/* CUSTOMER SERVICE */}
           <div>
-            <h4 className="text-sm font-bold text-white tracking-wide mb-4">
-              SHOP
-            </h4>
-            <ul className="space-y-2.5 text-sm text-slate-400">
-              <li>
-                <Link to="/products" className="hover:text-accent-300">
-                  Products
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/products?category=Electronics"
-                  className="hover:text-accent-300"
-                >
-                  Electronics
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/products?category=Accessories"
-                  className="hover:text-accent-300"
-                >
-                  Accessories
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/products?category=Wearables"
-                  className="hover:text-accent-300"
-                >
-                  Wearables
-                </Link>
-              </li>
-              <li>
-                <Link
-                  to="/products?category=Furniture"
-                  className="hover:text-accent-300"
-                >
-                  Furniture
-                </Link>
-              </li>
-            </ul>
+
+            <h3 className="text-xs tracking-widest mb-5 text-[#e5e5df]">
+              CUSTOMER SERVICE
+            </h3>
+
+            <div className="flex flex-col gap-3 text-xs text-[#85857e]">
+
+              <Link
+                to="/orders"
+                className="hover:text-white transition"
+              >
+                My Orders
+              </Link>
+
+              <Link
+                to="/cart"
+                className="hover:text-white transition"
+              >
+                Shopping Cart
+              </Link>
+
+              <Link
+                to="/login"
+                className="hover:text-white transition"
+              >
+                My Account
+              </Link>
+
+            </div>
+
           </div>
 
+          {/* STAY CONNECTED */}
           <div>
-            <h4 className="text-sm font-bold text-white tracking-wide mb-4">
-              ACCOUNT
-            </h4>
-            <ul className="space-y-2.5 text-sm text-slate-400">
-              <li>
-                <Link to="/profile" className="hover:text-accent-300">
-                  Profile
-                </Link>
-              </li>
-              <li>
-                <Link to="/orders" className="hover:text-accent-300">
-                  Orders
-                </Link>
-              </li>
-              <li>
-                <Link to="/cart" className="hover:text-accent-300">
-                  Cart
-                </Link>
-              </li>
-              <li>
-                <Link to="/login" className="hover:text-accent-300">
-                  Login
-                </Link>
-              </li>
-              <li>
-                <Link to="/signup" className="hover:text-accent-300">
-                  Sign Up
-                </Link>
-              </li>
-            </ul>
+
+            <h3 className="text-xs tracking-widest mb-5 text-[#e5e5df]">
+              STAY CONNECTED
+            </h3>
+
+            <p className="text-xs text-[#85857e] leading-6 mb-4">
+              Discover new collections and exclusive offers.
+            </p>
+
+            <Link
+              to="/signup"
+              className="inline-flex items-center gap-2 border-b border-white/30 pb-2 text-xs text-[#e5e5df] hover:border-white hover:text-white transition"
+            >
+              JOIN NEXSHOP
+
+              <ArrowRight size={14} />
+            </Link>
+
           </div>
+
         </div>
 
-        <div className="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <p>© {year} NexShop. All rights reserved.</p>
-          <p>Built with ♥ using MERN Stack</p>
+        {/* COPYRIGHT */}
+        <div className="border-t border-white/[0.08] mt-12 pt-6 flex flex-col sm:flex-row justify-between gap-3 text-[10px] text-[#686860]">
+
+          <p>
+            © {year} NEXSHOP. ALL RIGHTS RESERVED.
+          </p>
+
+          <p>
+            DESIGNED FOR EVERYDAY DISCOVERY.
+          </p>
+
         </div>
+
       </div>
+
     </footer>
   );
 };
