@@ -90,7 +90,9 @@ const Home2 = () => {
           },
         });
 
-        setProducts(Array.isArray(data) ? data : data.products || []);
+        setProducts(
+          Array.isArray(data) ? data : data.products || []
+        );
       } catch (err) {
         console.error("Homepage products error:", err);
 
@@ -104,7 +106,6 @@ const Home2 = () => {
     fetchProducts();
   }, []);
 
-  // Display the first four products returned by the API
   const featuredProducts = products.slice(0, 4);
 
   // =====================================================
@@ -132,20 +133,42 @@ const Home2 = () => {
       </div>
 
       {/* ================================================ */}
-      {/* HERO SECTION */}
+      {/* HERO SECTION - VIDEO + IMAGE BACKGROUND */}
       {/* ================================================ */}
 
       <section className="relative w-full h-[580px] sm:h-[640px] lg:h-[680px] overflow-hidden bg-[#202020]">
 
+        {/* IMAGE BACKGROUND / VIDEO POSTER FALLBACK */}
+
         <img
-          src="/src/assets/Bags.jpg"
+          src="/Image/MelaninB.jpg"
           alt="Premium NexShop collection"
-          className="absolute inset-0 w-full h-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
 
-        <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/20" />
+        {/* VIDEO BACKGROUND */}
 
-        <div className="absolute inset-0 bg-black/10" />
+        <video
+          autoPlay
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          poster="/Image/MelaninB.jpg"
+          className="absolute inset-0 h-full w-full object-cover object-center"
+          aria-hidden="true"
+        >
+          <source
+            src="/Image/Kor.mp4"
+            type="video/mp4"
+          />
+        </video>
+
+        {/* DARK GRADIENT OVERLAY */}
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/25 to-black/5 pointer-events-none" />
+
+        <div className="absolute inset-0 bg-black/10 pointer-events-none" />
 
         {/* HERO CONTENT */}
 
@@ -202,7 +225,9 @@ const Home2 = () => {
               <div
                 key={title}
                 className={`flex items-center gap-3 sm:gap-4 text-white ${
-                  index % 2 === 0 ? "lg:border-r lg:border-white/10" : ""
+                  index % 2 === 0
+                    ? "lg:border-r lg:border-white/10"
+                    : ""
                 } ${index > 0 ? "lg:pl-8" : ""}`}
               >
 
